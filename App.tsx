@@ -1,113 +1,56 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from "react";
 import {
   StyleSheet,
   View,
   Text,
   TextInput,
+  Pressable,
   Button,
   FlatList,
 } from "react-native";
 
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
 import TaskItem from "./src/components/TaskItem";
-import { Task } from "./src/types";
-const STORAGE_KEY = "TASKS";
+import { useTodos } from "./src/hooks/useTodos";
 
 export default function App() {
-const [taskText, setTaskText] = useState<string>("");
-const [tasks, setTasks] = useState<Task[]>([]);
+  const [taskText, setTaskText] = useState("");
 
+  const { tasks, addTask, toggleDone } = useTodos();
 
-const addTask = () => {
-  if (taskText.trim() === "") return;
+  const handleAddTask = () => {
+    if (taskText.trim() === "") return;
 
-  const newTask: Task = {
-    id: Date.now(),
-    text: taskText,
-    done: false, 
+    addTask(taskText);
+    setTaskText("");
   };
 
-  setTasks([...tasks, newTask]);
-  setTaskText("");
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Simple Todo</Text>
 
-};
+      <View style={styles.inputRow}>
+        <TextInput
+          style={styles.input}
+          placeholder="Add a new task"
+          value={taskText}
+          onChangeText={setTaskText}
+        />
 
-const toggleDone = (id: number) => {
-  const updatedTasks = tasks.map((task) =>
-    task.id === id
-      ? { ...task, done: !task.done }
-      : task
-  );
+        <Pressable
+          style={styles.addButton}
+          onPress={handleAddTask}
+        >
+          <Text style={styles.addButtonText}>Add</Text>
+        </Pressable>
+      </View>
 
-  setTasks(updatedTasks);
-};
-
-const saveTasks = async (
-  taskList: Task[]
-) => {
-  try {
-    await AsyncStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(taskList)
-    );
-  } catch (error) {
-    console.log(error);
-  }
-};
-
-const loadTasks = async () => {
-  try {
-    const data =
-      await AsyncStorage.getItem(
-        STORAGE_KEY
-      );
-
-    if (data !== null) {
-      setTasks(JSON.parse(data));
-    }
-  } catch (error) {
-    console.log(error);
-  }
-};
-
-  useEffect(() => {
-    loadTasks();
-  }, []);
-
-  useEffect(() => {
-    saveTasks(tasks);
-  }, [tasks]);
-
-return (
-
-  <View style={styles.container}>
-      <Text style={styles.title}>
-        Todo list
-      </Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Enter task"
-        value={taskText}
-        onChangeText={setTaskText}
+      <FlatList
+        data={tasks}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item }) => (
+          <TaskItem item={item} toggleDone={toggleDone} />
+        )}
       />
-
-      <Button
-        title="Save"
-        onPress={addTask}
-      />
-
-    <FlatList
-    data={tasks}
-    keyExtractor={(item) => item.id.toString()}
-    renderItem={({ item }) => (
-    <TaskItem
-    item={item}
-    toggleDone={toggleDone}
-    />
-  )}
-/>
     </View>
   );
 }
@@ -115,23 +58,52 @@ return (
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
-    marginTop: 50,
+    backgroundColor: "#f5f5f5",
+    paddingTop: 40,
   },
 
   title: {
-    fontSize: 30,
+    backgroundColor: "#1a1756",
+    color: "white",
+    fontSize: 24,
+    fontWeight: "bold",
     textAlign: "center",
-    marginBottom: 20,
+    paddingVertical: 20,
+  },
+
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 10,
   },
 
   input: {
+    flex: 1,
+    backgroundColor: "white",
     borderWidth: 1,
-    padding: 10,
-    marginBottom: 10,
+    borderColor: "#ddd",
+    borderRadius: 5,
+    height: 45,
+    paddingHorizontal: 10,
+    marginRight: 10,
+  },
+
+  addButton: {
+    backgroundColor: "#10B981",
+    height: 40,
+    paddingHorizontal: 18,
+    justifyContent: "center",
+    borderRadius: 5,
+    alignItems: "center",
+  },
+
+  addButtonText: {
+    color: "white",
+    fontWeight: "bold",
+    fontSize: 16,
   },
 
   list: {
-    marginTop: 20,
+    paddingHorizontal: 10,
   },
 });

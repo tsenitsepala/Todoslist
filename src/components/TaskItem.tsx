@@ -1,22 +1,16 @@
 import React from "react";
 import { Pressable, Text, StyleSheet } from "react-native";
-import { Task } from "../types";
 
-type Props = {
-  item: Task;
-  toggleDone: (id: number) => void;
-};
-
-export default function TaskItem({
-  item,
-  toggleDone,
-}: Props) {
+export default function TaskItem({ item, toggleDone }: any) {
   return (
-    <Pressable onPress={() => toggleDone(item.id)}>
+    <Pressable
+      style={styles.taskBox}
+      onPress={() => toggleDone(item.id)}
+    >
       <Text
         style={[
-          styles.task,
-          item.done && styles.doneTask,
+          styles.taskText,
+          item.done && styles.doneText,
         ]}
       >
         {item.text}
@@ -26,12 +20,19 @@ export default function TaskItem({
 }
 
 const styles = StyleSheet.create({
-  task: {
-    fontSize: 18,
-    marginBottom: 10,
+  taskBox: {
+    backgroundColor: "#EEF2FF",
+    padding: 18,
+    marginBottom: 8,
+    borderRadius: 4,
   },
 
-  doneTask: {
+  taskText: {
+    fontSize: 18,
+  },
+
+  doneText: {
     textDecorationLine: "line-through",
+    color: "gray",
   },
 });
